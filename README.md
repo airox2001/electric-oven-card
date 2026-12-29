@@ -1,7 +1,7 @@
-# Oven Card
+# Electric Oven Card
 
-[![Release](https://img.shields.io/github/v/release/airox2001/oven-card)](https://github.com/airox2001/oven-card/releases)
-[![License: MIT](https://img.shields.io/github/license/airox2001/oven-card)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/airox2001/electric-oven-card)](https://github.com/airox2001/electric-oven-card/releases)
+[![License: MIT](https://img.shields.io/github/license/airox2001/electric-oven-card)](LICENSE)
 
 An animated Home Assistant card for an **electric oven on a smart plug**, in **four styles**:
 futuristic, industrial, sport and retro.
@@ -9,7 +9,7 @@ futuristic, industrial, sport and retro.
 It needs only the plug's **power sensor** (W). From the watts it works out whether the oven is
 preheating, cooking or done, times the session and counts the energy it used.
 
-![Oven Card in its four styles](images/styles.png)
+![Electric Oven Card in its four styles](images/styles.png)
 
 *Italiano più sotto ⬇️*
 
@@ -53,19 +53,33 @@ If the oven heats again during *Done!*, a new session starts. Turning the plug o
 
 ## Installation
 
-**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Oven Card* and install it.
-If it is not in the catalog yet, use **Add from link** with `https://github.com/airox2001/oven-card` (type: Dashboard).
+**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Electric Oven Card* and install it.
+If it is not in the catalog yet, use **Add from link** with `https://github.com/airox2001/electric-oven-card` (type: Dashboard).
 
-**HACS (2026.10 and older):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/oven-card`, category **Dashboard**, then install *Oven Card*.
+**HACS (2026.10 and older):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/electric-oven-card`, category **Dashboard**, then install *Electric Oven Card*.
 
-**Manual:** copy `oven-card.js` to `/config/www/` and add the resource `/local/oven-card.js` (JavaScript module) in Settings → Dashboards → Resources.
+**Manual:** copy `electric-oven-card.js` to `/config/www/` and add the resource `/local/electric-oven-card.js` (JavaScript module) in Settings → Dashboards → Resources.
+
+## Upgrading from 1.x (Oven Card)
+
+Version 2.0.0 renames the card from **Oven Card** to **Electric Oven Card**, because the name
+`oven-card` belongs to another card in the HACS catalog. The old name is **not** kept as an alias,
+so existing dashboards must be updated once:
+
+1. **Change the type** in every card: `type: custom:oven-card` → `type: custom:electric-oven-card`.
+   All other options stay exactly the same, and a running cooking session is kept.
+2. **Reinstall from the new repository:** in HACS / Marketplace remove *Oven Card* (old repository
+   `airox2001/oven-card`) and install *Electric Oven Card*. Until it is in the catalog, add it as a
+   custom repository with the new URL `https://github.com/airox2001/electric-oven-card` (category **Dashboard**).
+3. **Manual install only:** the file and the resource change too: `/local/oven-card.js` →
+   `/local/electric-oven-card.js`. Remove the old resource, add the new one, then reload the browser.
 
 ## Configuration
 
-The card is set up in YAML. In a dashboard: Add card → pick *Oven Card* (or Manual), then paste:
+The card is set up in YAML. In a dashboard: Add card → pick *Electric Oven Card* (or Manual), then paste:
 
 ```yaml
-type: custom:oven-card
+type: custom:electric-oven-card
 entity: sensor.oven_plug_power
 ```
 
@@ -84,7 +98,7 @@ entity: sensor.oven_plug_power
 ### Full example
 
 ```yaml
-type: custom:oven-card
+type: custom:electric-oven-card
 entity: sensor.oven_plug_power
 switch: switch.oven_plug
 energy: sensor.oven_plug_energy
@@ -99,7 +113,7 @@ idle_below: 30
 ### Only a power sensor
 
 ```yaml
-type: custom:oven-card
+type: custom:electric-oven-card
 entity: sensor.oven_plug_power
 style: industrial
 lang: en
@@ -123,7 +137,7 @@ and the third tile shows the start time of the session instead of today's total.
 - Costs are shown in euro (€).
 - In a narrow column (less than about 470 px) the oven goes above the text. In a sections view the card takes the full width by default.
 - It works with card-mod, and it stops its animations when the system asks for reduced motion.
-- The fonts (Orbitron, Rajdhani and Righteous) come from Google Fonts. Without internet the card uses the system fonts.
+- The fonts (Orbitron, Rajdhani and Righteous) are built into the card: it works offline, see [Fonts](#fonts).
 
 ---
 
@@ -145,14 +159,22 @@ misura il tempo e conta l'energia usata.
 - **Potenza** adesso, **Sessione** (kWh e costo, poi **Ultima** con kWh, durata e costo), **Oggi** (kWh e costo della giornata)
 - Un pulsante facoltativo per **accendere o spegnere la presa**, con un secondo tocco di conferma
 
-**Installazione:** Impostazioni → Marketplace, cerca *Oven Card* e installala.
-Se non c'è ancora, aggiungila da link (**Add from link**) con `https://github.com/airox2001/oven-card` (tipo: Dashboard).
+**Installazione:** Impostazioni → Marketplace, cerca *Electric Oven Card* e installala.
+Se non c'è ancora, aggiungila da link (**Add from link**) con `https://github.com/airox2001/electric-oven-card` (tipo: Dashboard).
 Con HACS (Home Assistant 2026.10 e precedenti): HACS → ⋮ → Repository personalizzati, stesso link, categoria **Dashboard**.
+
+**Aggiornare dalla 1.x (Oven Card):** dalla versione 2.0.0 la scheda si chiama **Electric Oven Card**
+(il nome `oven-card` appartiene a un'altra scheda del catalogo HACS) e il vecchio nome non funziona più:
+
+1. In ogni scheda cambia il tipo: `type: custom:oven-card` → `type: custom:electric-oven-card`; le altre opzioni restano uguali.
+2. In HACS / Marketplace rimuovi *Oven Card* e installa *Electric Oven Card*; finché non è nel catalogo
+   aggiungila come repository personalizzato con `https://github.com/airox2001/electric-oven-card` (categoria **Dashboard**).
+3. Solo installazione manuale: la risorsa cambia da `/local/oven-card.js` a `/local/electric-oven-card.js`.
 
 **Configurazione:** nella dashboard Aggiungi scheda → Manuale, poi incolla:
 
 ```yaml
-type: custom:oven-card
+type: custom:electric-oven-card
 entity: sensor.forno_potenza
 switch: switch.forno                # facoltativo: pulsante e fase "Spento"
 energy: sensor.forno_energia        # facoltativo: kWh esatti e riquadro "Oggi"
@@ -164,6 +186,11 @@ style: futuristic                   # futuristic, industrial, sport, retro
 Le scritte sono in italiano; con `lang: en` diventano in inglese.
 Le soglie si cambiano con `heating_above` (resistenze accese sopra 500 W) e `idle_below` (forno fermo sotto 30 W, dopo 90 s la cottura è finita).
 
+## Fonts
+
+The card works fully offline: it makes no request to Google Fonts or any other server.
+The Orbitron, Rajdhani and Righteous fonts (latin subset) are embedded in `electric-oven-card.js`. They are licensed under the SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
+
 ## License
 
-MIT
+MIT (code), see [LICENSE](LICENSE). The embedded fonts: SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
