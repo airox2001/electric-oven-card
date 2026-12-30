@@ -53,10 +53,10 @@ If the oven heats again during *Done!*, a new session starts. Turning the plug o
 
 ## Installation
 
-**Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Electric Oven Card* and install it.
-If it is not in the catalog yet, use **Add from link** with `https://github.com/airox2001/electric-oven-card` (type: Dashboard).
+Search for **Electric Oven Card** in HACS / Marketplace and install it:
 
-**HACS (2026.10 and older):** HACS → ⋮ → Custom repositories → `https://github.com/airox2001/electric-oven-card`, category **Dashboard**, then install *Electric Oven Card*.
+- **Home Assistant Marketplace (2026.11 and newer):** Settings → Marketplace, search for *Electric Oven Card* and install it.
+- **HACS (2026.10 and older):** open HACS, search for *Electric Oven Card* and download it.
 
 **Manual:** copy `electric-oven-card.js` to `/config/www/` and add the resource `/local/electric-oven-card.js` (JavaScript module) in Settings → Dashboards → Resources.
 
@@ -69,8 +69,7 @@ so existing dashboards must be updated once:
 1. **Change the type** in every card: `type: custom:oven-card` → `type: custom:electric-oven-card`.
    All other options stay exactly the same, and a running cooking session is kept.
 2. **Reinstall from the new repository:** in HACS / Marketplace remove *Oven Card* (old repository
-   `airox2001/oven-card`) and install *Electric Oven Card*. Until it is in the catalog, add it as a
-   custom repository with the new URL `https://github.com/airox2001/electric-oven-card` (category **Dashboard**).
+   `airox2001/oven-card`) and install *Electric Oven Card* (search for it in HACS / Marketplace).
 3. **Manual install only:** the file and the resource change too: `/local/oven-card.js` →
    `/local/electric-oven-card.js`. Remove the old resource, add the new one, then reload the browser.
 
@@ -132,7 +131,9 @@ and the third tile shows the start time of the session instead of today's total.
 - The card keeps the session in the browser and, when it opens, rebuilds it from the last 6 hours of history of the power sensor.
   So the timer is right on every device and after a page reload.
 - The button calls `turn_on` / `turn_off` on the `switch` entity. To avoid turning the oven off by mistake, the first tap only arms it
-  (*Tap again to confirm*); a second tap within 3 seconds does it.
+  (*Tap again to confirm*); a second tap within 3 seconds does it. The second tap sends exactly the command the first tap armed;
+  if the plug changes state in between, the confirmation is cancelled and nothing is sent.
+- If the power sensor does not exist (a typo or a renamed entity), the card says **Entity not found** with the id.
 - The thermometer on the drawing is an estimate from the phase, not a real temperature.
 - Costs are shown in euro (€).
 - In a narrow column (less than about 470 px) the oven goes above the text. In a sections view the card takes the full width by default.
@@ -159,16 +160,14 @@ misura il tempo e conta l'energia usata.
 - **Potenza** adesso, **Sessione** (kWh e costo, poi **Ultima** con kWh, durata e costo), **Oggi** (kWh e costo della giornata)
 - Un pulsante facoltativo per **accendere o spegnere la presa**, con un secondo tocco di conferma
 
-**Installazione:** Impostazioni → Marketplace, cerca *Electric Oven Card* e installala.
-Se non c'è ancora, aggiungila da link (**Add from link**) con `https://github.com/airox2001/electric-oven-card` (tipo: Dashboard).
-Con HACS (Home Assistant 2026.10 e precedenti): HACS → ⋮ → Repository personalizzati, stesso link, categoria **Dashboard**.
+**Installazione:** cerca **Electric Oven Card** in HACS / Marketplace e installala
+(Impostazioni → Marketplace da Home Assistant 2026.11; con HACS, nelle versioni precedenti, apri HACS e cercala).
 
 **Aggiornare dalla 1.x (Oven Card):** dalla versione 2.0.0 la scheda si chiama **Electric Oven Card**
 (il nome `oven-card` appartiene a un'altra scheda del catalogo HACS) e il vecchio nome non funziona più:
 
 1. In ogni scheda cambia il tipo: `type: custom:oven-card` → `type: custom:electric-oven-card`; le altre opzioni restano uguali.
-2. In HACS / Marketplace rimuovi *Oven Card* e installa *Electric Oven Card*; finché non è nel catalogo
-   aggiungila come repository personalizzato con `https://github.com/airox2001/electric-oven-card` (categoria **Dashboard**).
+2. In HACS / Marketplace rimuovi *Oven Card* e installa *Electric Oven Card* (cercala in HACS / Marketplace).
 3. Solo installazione manuale: la risorsa cambia da `/local/oven-card.js` a `/local/electric-oven-card.js`.
 
 **Configurazione:** nella dashboard Aggiungi scheda → Manuale, poi incolla:

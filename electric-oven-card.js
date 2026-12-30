@@ -1,6 +1,7 @@
 /* Electric Oven Card (formerly Oven Card) — animated electric oven on a smart plug (watts, switch, energy) for Home Assistant.
  * Phases: off, standby, preheating, cooking, done. Styles: futuristic, industrial, sport, retro. */
-const OVC_VERSION = "2.0.0";
+const OVC_VERSION = "2.0.1";
+const OVC_HAS=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 // Fonts embedded in the file (no network request): Orbitron (variable, 400-900), Rajdhani 500/700 and Righteous 400, latin subset, woff2 as served by Google Fonts.
 // Orbitron: Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), Reserved Font Name "Orbitron".
 // Rajdhani: Copyright (c) 2014, Indian Type Foundry. Righteous: Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI), Reserved Font Name "Righteous".
@@ -17,11 +18,11 @@ const OVC_T = {
   it:{off:'Spento',sb:'Standby',pre:'Preriscaldamento',cook:'In cottura',done:'Finito!',un:'Non disponibile',
     cPre:'Preriscaldo',cCook:'Cottura',cDone:'Finito',hOn:'Resistenze accese',hOff:'Resistenze spente',
     el:'tempo',dur:'durata',clk:'ora',pOff:'presa spenta',pw:'Potenza',now:'adesso',ses:'Sessione',last:'Ultima',
-    today:'Oggi',start:'Inizio',since:'dalle',end:'FINE',on:'Accendi presa',off2:'Spegni presa',sure:'Tocca di nuovo per confermare'},
+    today:'Oggi',start:'Inizio',since:'dalle',end:'FINE',on:'Accendi presa',off2:'Spegni presa',sure:'Tocca di nuovo per confermare',nf:'Entità non trovata'},
   en:{off:'Off',sb:'Standby',pre:'Preheating',cook:'Cooking',done:'Done!',un:'Unavailable',
     cPre:'Preheat',cCook:'Cooking',cDone:'Done',hOn:'Elements on',hOff:'Elements off',
     el:'elapsed',dur:'total',clk:'time',pOff:'plug off',pw:'Power',now:'now',ses:'Session',last:'Last',
-    today:'Today',start:'Started',since:'since',end:'END',on:'Turn plug on',off2:'Turn plug off',sure:'Tap again to confirm'}
+    today:'Today',start:'Started',since:'since',end:'END',on:'Turn plug on',off2:'Turn plug off',sure:'Tap again to confirm',nf:'Entity not found'}
 };
 
 /* Family look (same values as shutter-card) + retro */
@@ -64,7 +65,7 @@ const OVC_S = {
 };
 
 const p2=n=>String(n).padStart(2,'0');
-const ovEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ovEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ovTk=(cx,cy,r1,r2,n,a0,st)=>{let d='';for(let i=0;i<n;i++){const a=(a0+i*st)*Math.PI/180,s=Math.sin(a),c=-Math.cos(a);d+=`M${(cx+s*r1).toFixed(1)} ${(cy+c*r1).toFixed(1)}L${(cx+s*r2).toFixed(1)} ${(cy+c*r2).toFixed(1)}`;}return d;};
 const ovZ=y=>`M38 ${y}q4 -3 8 0`+'t8 0'.repeat(15);
 const ovChv=(x,y,col,d=18)=>[0,1,2].map(i=>`<path class="chv" d="M${x-5} ${y+3}l5-5 5 5" stroke="${col}" style="--d:${d}px;animation-delay:-${(i*.55).toFixed(2)}s"/>`).join('');
@@ -200,8 +201,8 @@ class OvenCard extends HTMLElement {
     let D=null; try{ D=JSON.parse(localStorage.getItem(this._lk)); }catch(e){}
     this._D=D&&typeof D==='object'?D:{};
     if(this._D.s&&typeof this._D.s.s!=='number') this._D.s=null;
-    if(!this.shadowRoot){ this.attachShadow({mode:'open'}); this.shadowRoot.addEventListener('click',e=>this._click(e)); }
-    this._k=null; this._rec=0;
+    if(!this.shadowRoot){ this.attachShadow({mode:'open'}); this.shadowRoot.addEventListener('click',e=>this._click(e)); this.shadowRoot.addEventListener('keydown',e=>{ if(e.repeat&&(e.key==='Enter'||e.key===' ')) e.preventDefault(); }); }
+    this._k=null; this._rec=0; clearTimeout(this._at); this._arm=0;
   }
   getCardSize(){ return 5; }
   getGridOptions(){ return {columns:12,rows:'auto'}; }
@@ -288,28 +289,32 @@ class OvenCard extends HTMLElement {
     if(e.target.closest('.bt')){ e.stopPropagation(); this._press(); return; }
     if(e.target.closest('.art,.nm')){ const ev=new Event('hass-more-info',{bubbles:true,composed:true}); ev.detail={entityId:this.c.entity}; this.dispatchEvent(ev); }
   }
+  // Double tap: the first tap stores the exact command for the plug; the second tap (within 3 s, plug unchanged) sends only that.
+  _ak(){ const id=this.c.switch,s=id&&this._h&&this._h.states[id]; return s?id+'|'+s.state+'|'+s.last_changed:''; }
   _press(){
-    const c=this.c,h=this._h,sw=h&&c.switch&&h.states[c.switch];
-    if(!sw||(sw.state!=='on'&&sw.state!=='off')) return;
-    clearTimeout(this._at);
-    if(!this._arm){ this._arm=1; this._at=setTimeout(()=>{ this._arm=0; this._render(); },3000); }
-    else { this._arm=0; h.callService(c.switch.split('.')[0],sw.state==='on'?'turn_off':'turn_on',{entity_id:c.switch}); }
+    const c=this.c,h=this._h,sw=h&&c.switch&&h.states[c.switch],A=this._arm;
+    clearTimeout(this._at); this._arm=0;
+    if(A){ if(A.e===c.switch&&A.k===this._ak()) { const d=A.e.split('.')[0]; h.callService(['switch','light','input_boolean','fan'].includes(d)?d:'homeassistant',A.s,{entity_id:A.e}); } }
+    else if(sw&&(sw.state==='on'||sw.state==='off')){ this._arm={e:c.switch,k:this._ak(),s:sw.state==='on'?'turn_off':'turn_on'}; this._at=setTimeout(()=>{ this._arm=0; this._render(); },3000); }
     this._render();
   }
 
   /* ---- view ---- */
   _render(){
-    const h=this._h,c=this.c; if(!h||!c) return;
-    const T=this.T=OVC_T[c.lang]||OVC_T.it,ph=this._ph(),w=this._w(),heat=ph!=='off'&&w!=null&&w>c.heating_above;
+    const h=this._h,c=this.c; if(!h||!h.states||!c) return;
+    const T=this.T=OVC_HAS(OVC_T,c.lang)?OVC_T[c.lang]:OVC_T.it;
+    if(this._arm&&this._arm.k!==this._ak()){ clearTimeout(this._at); this._arm=0; }
+    if(!h.states[c.entity]){ this._nf(c,T); return; }
+    const ph=this._ph(),w=this._w(),heat=ph!=='off'&&w!=null&&w>c.heating_above;
     const st=h.states[c.entity],sw=c.switch?h.states[c.switch]:null,D=this._D;
     const name=c.name||(st&&st.attributes&&st.attributes.friendly_name)||c.entity;
     const t2=D.s?'s':D.l?'l':'',t3=c.energy&&this._td!=null?'t':D.s?'b':'';
-    const k=[c.style,c.lang,name,ph,heat,this._un,t2,t3,sw&&sw.state,this._arm,c.switch].join('|');
+    const k=[c.style,c.lang,name,ph,heat,this._un,t2,t3,sw&&sw.state,!!this._arm,c.switch].join('|');
     if(k!==this._k){ this._k=k; this._paint(ph,heat,name,t2,t3,sw); }
     this._live(ph,heat);
   }
   _paint(ph,heat,name,t2,t3,sw){
-    const c=this.c,T=this.T,st=OVC_S[c.style]?c.style:'futuristic',S=OVC_S[st],A=ph==='pre'||ph==='cook',R=st==='retro',hot=R?'#d05a3e':'#FF6A2A';
+    const c=this.c,T=this.T,st=OVC_HAS(OVC_S,c.style)?c.style:'futuristic',S=OVC_S[st],A=ph==='pre'||ph==='cook',R=st==='retro',hot=R?'#d05a3e':'#FF6A2A';
     const [svg,th]=OVC_D[st](ph,heat,A); this._th=th;
     const sh=R?`0 10px 24px #3d2b1f45,0 2px 5px #3d2b1f26,inset 0 1px 0 #fff${A&&heat?`,0 0 0 1px ${hot}88`:''}`:`0 0 ${A?24:14}px ${A?(heat?hot:S.acc)+'66':S.acc+'2a'}`;
     const ix={pre:0,cook:1,done:2}[ph],swOk=sw&&(sw.state==='on'||sw.state==='off');
@@ -392,6 +397,11 @@ ${c.switch?`<button class="bt${this._arm?' arm':''}${swOk?'':' dis'}"><svg viewB
 </ha-card>`;_cm.forEach(n=>this.shadowRoot.appendChild(n));
   }
   /* Values that change every second or with every reading: updated in place, no re-render */
+  _nf(c,T){
+    const S=OVC_S[OVC_HAS(OVC_S,c.style)?c.style:'futuristic'],k=['nf',c.entity,T.nf,c.style].join('|'); if(k===this._k) return; this._k=k;
+    this.shadowRoot.innerHTML=`<style>:host{display:block} ha-card{display:block;position:relative;overflow:hidden;padding:14px 16px;color:${S.txt};font-family:${S.font};background:${S.bg};border:${S.border};border-radius:${S.radius}}
+.nf{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:anywhere} .nf b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:900 14px/1 sans-serif;color:${S.acc};border:2px solid currentColor}</style><ha-card><div class="nf" role="alert"><b aria-hidden="true">!</b><span>${ovEsc(T.nf)}: ${ovEsc(c.entity)}</span></div></ha-card>`;
+  }
   _live(ph,heat){
     const r=this.shadowRoot,q=i=>r.getElementById(i),c=this.c,T=this.T,D=this._D,S=D.s,now=Date.now(),E=this._E(),pr=this._pr(),w=this._w(),en=c.lang==='en';
     const set=(i,v)=>{ const e=q(i); if(e&&e.innerHTML!==v) e.innerHTML=v; };
